@@ -28,6 +28,7 @@ def db_time():
                              user=os.getenv("DB_USER", "flask"),
                              password=os.environ["DB_PASSWORD"],
                              database=os.getenv("DB_NAME", "flask"),
+                             port=int(os.getenv("DB_PORT", "3306")),
                              connect_timeout=3, read_timeout=3, write_timeout=3) as conn:
             with conn.cursor() as cursor:
                 cursor.execute("SELECT NOW()")
