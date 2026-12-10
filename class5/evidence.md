@@ -49,23 +49,24 @@ Problem I had: web didn't start at first because port 8000 was already taken. `d
 
 ## Step 3 – Scan findings
 
+In a real company the developer isn't the one who decides what to do with scan results. The security team usually triages the findings, and the team that owns the affected part (the platform, the build pipeline, the product) is responsible for fixing it or accepting the risk. So I gave each finding to the team that would own it.
+
 1. SYNTHETIC-1 – HTTP parser – critical
-   - Decision: fix now.
-   - Reason: it's reachable through public requests and a patched version already exists, so there's no reason to wait. I'd upgrade the package, rebuild the image and block the release until it's done.
-   - Owner: me, as the app developer.
+   - Decision: fix now, block the release until it's patched.
+   - Reason: it's reachable through public requests and a patched version already exists, so there's no reason to wait.
+   - Owner: the platform/ops team, since they maintain the runtime and base image. They update the package, rebuild and redeploy. The security team checks that the new scan is clean before the release goes out.
 
 2. SYNTHETIC-2 – build-only compiler – high
    - Decision: not a runtime risk for our image, keep watching it.
-   - Reason: the scanner found it in the build stage. I checked inside the running web container and there's no compiler (screenshot below). If it ever shows up in the runtime image, I'd move to a multi-stage Dockerfile so the compiler stays in the build stage only.
-   - Owner: me, as the person who maintains the Dockerfile.
+   - Reason: the scanner found it in the build stage. I checked inside the running web container and there's no compiler (screenshot below). If it ever shows up in the runtime image, the fix would be a multi-stage Dockerfile so the compiler stays in the build stage only.
+   - Owner: the DevOps/CI team, since they own the build pipeline and how the image is built.
 
    ![No compiler in the runtime image](screenshots/step3-no-compiler.png)
 
 3. SYNTHETIC-3 – optional library – medium
-   - Decision: accept for now, investigate and review again.
-   - Reason: there's no patch yet and nobody knows if our code can reach it. First step is to check if the app actually imports it. If it doesn't, I remove it. If it does, I keep it but set a review date and check again when a patch comes out.
-   - Owner: me, as the dependency owner, with a review date in 2 weeks.
-
+   - Decision: accept the risk for now, with a review date.
+   - Reason: there's no patch yet and nobody knows if our code can reach it. The first thing is to check if the app actually uses it. If it doesn't, it gets removed. If it does, it stays and gets checked again when a patch comes out.
+   - Owner: the security team investigates if it's reachable, and the product owner decides whether to accept the risk until then. Review in 2 weeks.
 ## Step 4 – Red → green CI
 
 Skipped for now, the prof told us not to do the GitHub Actions part yet.
