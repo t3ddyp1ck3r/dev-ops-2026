@@ -10,3 +10,5 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - run: echo "Grant Ivan Andalajao"
+      - run: echo "My variable is ${{ vars.NEW_VAR1 }}"
+      - run: echo "My secret is ${{ secrets.NEW_SECRET }}"
